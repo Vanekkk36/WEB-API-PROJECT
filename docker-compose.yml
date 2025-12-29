@@ -1,0 +1,28 @@
+version: '3.8'
+services:
+  nats-server:
+    image: nats:latest
+    ports:
+      - "8222:8222"
+      - "4222:4222"
+    command: ["-js", "-m", "8222"]
+    networks:
+      - app-network
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      - nats-server
+    environment:
+      - NATS_URL=nats://nats-server:4222
+      - API_KEY=demo_api_key_12345
+    volumes:
+      - .:/app
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
